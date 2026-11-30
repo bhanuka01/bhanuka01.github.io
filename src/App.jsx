@@ -1,4 +1,3 @@
-import { useEffect } from 'react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import Work from './components/Work';
@@ -9,48 +8,15 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 
 function App() {
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const delay = entry.target.getAttribute('data-delay') || 0;
-            setTimeout(() => {
-              entry.target.classList.add('visible');
-            }, delay);
-          }
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -50px 0px' }
-    );
-
-    const fadeElements = document.querySelectorAll('.fade-up');
-    fadeElements.forEach((el, i) => {
-      el.setAttribute('data-delay', (i % 3) * 80);
-      observer.observe(el);
-    });
-
-    return () => {
-      fadeElements.forEach((el) => {
-        observer.unobserve(el);
-      });
-    };
-  }, []);
-
   return (
     <>
       <Navbar />
       <main>
         <Hero />
-        <div className="section-divider"></div>
         <Work />
-        <div className="section-divider"></div>
         <Experience />
-        <div className="section-divider"></div>
         <Blog />
-        <div className="section-divider"></div>
         <Certificates />
-        <div className="section-divider"></div>
         <Contact />
       </main>
       <Footer />

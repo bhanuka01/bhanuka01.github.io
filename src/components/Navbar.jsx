@@ -1,17 +1,25 @@
 import { useState, useEffect } from 'react';
 import { portfolioData } from '../data/portfolioData';
 import { trackEvent, SECTION_TITLES } from '../utils/analytics';
+import { IconSun, IconMoon, IconMenu, IconClose } from './Icons';
+
+const NAV_ITEMS = [
+  { id: 'work', label: 'Work' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'blog', label: 'Writing' },
+  { id: 'certificates', label: 'Certifications' },
+  { id: 'contact', label: 'Contact' },
+];
 
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState('hero');
   const [scrolled, setScrolled] = useState(false);
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('theme') || 'dark';
-  });
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 16);
       const sections = ['hero', 'work', 'experience', 'blog', 'certificates', 'contact'];
       let current = 'hero';
       for (const sectionId of sections) {
@@ -27,7 +35,6 @@ export default function Navbar() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Track section engagement when visitor lingers on a section
   useEffect(() => {
     const timer = setTimeout(() => {
       trackEvent('section_view', {
@@ -39,76 +46,81 @@ export default function Navbar() {
   }, [activeSection]);
 
   useEffect(() => {
-    if (theme === 'light') {
-      document.body.classList.add('light-mode');
-    } else {
-      document.body.classList.remove('light-mode');
-    }
+    const isLight = theme === 'light';
+    document.documentElement.classList.toggle('light-mode', isLight);
+    document.body.classList.toggle('light-mode', isLight);
     localStorage.setItem('theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {
-    setTheme(prev => {
+    setTheme((prev) => {
       const nextTheme = prev === 'dark' ? 'light' : 'dark';
       trackEvent('toggle_theme', { theme: nextTheme });
       return nextTheme;
     });
   };
 
-  const navItems = [
-    { id: 'work', label: 'Work' },
-    { id: 'experience', label: 'Experience' },
-    { id: 'blog', label: 'Writing' },
-    { id: 'certificates', label: 'Certificates' },
-    { id: 'contact', label: 'Contact' },
-  ];
-
   return (
-    <nav className={`site-nav ${scrolled ? 'scrolled' : ''}`}>
-      <div className="nav-container">
-        <a href="#hero" className="nav-logo" aria-label="Home">
-          <span className="logo-badge">BD</span>
-          <span className="logo-name">{portfolioData.profile.name}</span>
-        </a>
+    <>
+      <nav className={`site-nav ${scrolled ? 'scrolled' : ''}`} aria-label="Primary">
+        <div className="nav-inner">
+          <a href="#hero" className="nav-logo">
+            {portfolioData.profile.name}
+          </a>
 
-        <div className="nav-right">
-          <ul className="nav-links">
-            {navItems.map((item) => {
-              const isActive = activeSection === item.id;
-              return (
+          <div className="nav-right">
+            <ul className="nav-links">
+              {NAV_ITEMS.map((item) => (
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
-                    className={`nav-link ${isActive ? 'active' : ''}`}
+                    className={`nav-link ${activeSection === item.id ? 'active' : ''}`}
                   >
                     {item.label}
                   </a>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
 
-          <div className="nav-actions">
-            <button
-              className="theme-toggle"
-              onClick={toggleTheme}
-              aria-label="Toggle visual theme"
-              title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
-            >
-              {theme === 'dark' ? (
-                <svg className="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-                  <path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z" />
-                </svg>
-              ) : (
-                <svg className="theme-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                </svg>
-              )}
-            </button>
+            <div className="nav-controls">
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={toggleTheme}
+                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+                title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+              >
+                {theme === 'dark' ? <IconSun /> : <IconMoon />}
+              </button>
+
+              <button
+                type="button"
+                className="icon-btn mobile-menu-btn"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                aria-expanded={menuOpen}
+              >
+                {menuOpen ? <IconClose /> : <IconMenu />}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-    </nav>
+      </nav>
+
+      {menuOpen && (
+        <div className="mobile-nav-drawer" role="dialog" aria-label="Mobile navigation">
+          {NAV_ITEMS.map((item) => (
+            <a
+              key={item.id}
+              href={`#${item.id}`}
+              className={`nav-link ${activeSection === item.id ? 'active' : ''}`}
+              onClick={() => setMenuOpen(false)}
+            >
+              {item.label}
+            </a>
+          ))}
+        </div>
+      )}
+    </>
   );
 }

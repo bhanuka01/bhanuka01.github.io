@@ -12,7 +12,7 @@
 export const GA_MEASUREMENT_ID = import.meta.env.VITE_GA_MEASUREMENT_ID || 'G-B2F72P9ZBF';
 
 export const SECTION_TITLES = {
-  hero: 'Bhanuka Dilshan | Data Scientist, ML Engineer & Flutter Developer',
+  hero: 'Bhanuka Dilshan | Data Science, Finance & Mobile Developer',
   work: 'Selected Works | Bhanuka Dilshan',
   experience: 'Experience & Education | Bhanuka Dilshan',
   blog: 'Writing & Insights | Bhanuka Dilshan',
