@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { portfolioData } from '../data/portfolioData';
-import { IconArrowUpRight, IconGithub, IconLinkedin } from './Icons';
+import { IconArrowUpRight, IconGithub, IconLinkedin, IconYoutube } from './Icons';
 
 export default function Hero() {
   const { profile, socials } = portfolioData;
@@ -47,13 +47,13 @@ export default function Hero() {
                 <span>LinkedIn</span>
               </a>
               <a
-                href={socials.medium}
+                href={socials.youtube}
                 className="hero-meta-link"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <IconArrowUpRight />
-                <span>Medium</span>
+                <IconYoutube />
+                <span>YouTube</span>
               </a>
             </div>
           </div>

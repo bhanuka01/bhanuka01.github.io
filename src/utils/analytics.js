@@ -15,7 +15,7 @@ export const SECTION_TITLES = {
   hero: 'Bhanuka Dilshan | Data Science, Finance & Mobile Developer',
   work: 'Selected Works | Bhanuka Dilshan',
   experience: 'Experience & Education | Bhanuka Dilshan',
-  blog: 'Writing & Insights | Bhanuka Dilshan',
+  videos: 'YouTube Content | Bhanuka Dilshan',
   certificates: 'Licenses & Certifications | Bhanuka Dilshan',
   contact: 'Contact | Bhanuka Dilshan',
 };

@@ -6,7 +6,7 @@ import { IconSun, IconMoon, IconMenu, IconClose } from './Icons';
 const NAV_ITEMS = [
   { id: 'work', label: 'Work' },
   { id: 'experience', label: 'Experience' },
-  { id: 'blog', label: 'Writing' },
+  { id: 'videos', label: 'YouTube' },
   { id: 'certificates', label: 'Certifications' },
   { id: 'contact', label: 'Contact' },
 ];
@@ -20,7 +20,7 @@ export default function Navbar() {
   useEffect(() => {
     const handleScroll = () => {
       setScrolled(window.scrollY > 16);
-      const sections = ['hero', 'work', 'experience', 'blog', 'certificates', 'contact'];
+      const sections = ['hero', 'work', 'experience', 'videos', 'certificates', 'contact'];
       let current = 'hero';
       for (const sectionId of sections) {
         const el = document.getElementById(sectionId);

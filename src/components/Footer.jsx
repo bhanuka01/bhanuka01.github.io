@@ -15,7 +15,7 @@ export default function Footer() {
         <div className="footer-links">
           <a href={socials.github} target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href={socials.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
-          <a href={socials.medium} target="_blank" rel="noopener noreferrer">Medium</a>
+          <a href={socials.youtube} target="_blank" rel="noopener noreferrer">YouTube</a>
           <a href="#hero">
             <span>Top</span>
             <IconArrowUp size={14} />

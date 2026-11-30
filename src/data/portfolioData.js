@@ -20,7 +20,7 @@ export const portfolioData = {
   socials: {
     github: "https://github.com/bhanuka01",
     linkedin: "https://www.linkedin.com/in/bhanuka2001/",
-    medium: "https://medium.com/@bhanukadilshan2002"
+    youtube: "https://www.youtube.com/@bhanuka_dilsha"
   },
   projects: [
     {
@@ -213,13 +213,27 @@ export const portfolioData = {
       skills: ["Google Cloud", "Data Analytics", "SQL"]
     }
   ],
-  articles: [
+  videos: [
     {
-      title: "Flutter State Management Deep Dive: Riverpod vs BLoC",
-      date: "Mar 2025",
-      readTime: "11 min read",
-      tag: "Flutter",
-      link: "https://medium.com/@bhanukadilshan2002"
+      title: "විනාඩි 4න් මුල්ම Machine Learning Model එක හදමු! (Python)",
+      duration: "3:57",
+      language: "Sinhala",
+      tag: "Machine Learning",
+      link: "https://www.youtube.com/watch?v=a5ZNAAGxtfs"
+    },
+    {
+      title: "GitHub for Beginners: Complete Setup Guide (Sinhala)",
+      duration: "9:28",
+      language: "Sinhala",
+      tag: "GitHub",
+      link: "https://www.youtube.com/watch?v=azi8fQiy9k0"
+    },
+    {
+      title: "නොමිලේ ChatGPT ඔයගෙ PC /Laptop එකෙ install කරමු. ollama sinhala",
+      duration: "2:37",
+      language: "Sinhala",
+      tag: "Local AI",
+      link: "https://www.youtube.com/watch?v=OjXTsL1TQRg"
     }
   ],
   contact: {
