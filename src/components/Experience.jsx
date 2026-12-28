@@ -1,10 +1,63 @@
+import { useRef } from 'react';
 import { portfolioData } from '../data/portfolioData';
+import { gsap, useGSAP, EASE_PRIMARY, MOTION_QUERY, SCROLL_DEFAULTS } from '../utils/gsap';
 
 export default function Experience() {
   const { experiences, education } = portfolioData;
+  const sectionRef = useRef(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_QUERY, () => {
+        gsap.from('.section-header', {
+          y: 16,
+          autoAlpha: 0,
+          duration: 0.6,
+          ease: EASE_PRIMARY,
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: {
+            trigger: '.section-header',
+            ...SCROLL_DEFAULTS,
+          },
+        });
+
+        gsap.from('.column-group', {
+          y: 22,
+          autoAlpha: 0,
+          duration: 0.65,
+          stagger: 0.14,
+          ease: EASE_PRIMARY,
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: {
+            trigger: '.exp-edu-grid',
+            ...SCROLL_DEFAULTS,
+          },
+        });
+
+        gsap.from('.role-item', {
+          y: 12,
+          autoAlpha: 0,
+          duration: 0.5,
+          stagger: 0.1,
+          delay: 0.12,
+          ease: EASE_PRIMARY,
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: {
+            trigger: '.exp-edu-grid',
+            ...SCROLL_DEFAULTS,
+          },
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
 
   return (
-    <section id="experience" className="section">
+    <section ref={sectionRef} id="experience" className="section">
       <div className="container">
         <div className="section-header">
           <h2 className="section-title">Experience &amp; education</h2>

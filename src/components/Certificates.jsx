@@ -1,14 +1,81 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { portfolioData } from '../data/portfolioData';
+import { gsap, ScrollTrigger, useGSAP, EASE_PRIMARY, MOTION_QUERY, SCROLL_DEFAULTS } from '../utils/gsap';
+
+const INITIAL_COUNT = 6;
 
 export default function Certificates() {
   const { certifications } = portfolioData;
   const [showAll, setShowAll] = useState(false);
+  const sectionRef = useRef(null);
+  const prevShowAllRef = useRef(false);
 
-  const displayed = showAll ? certifications : certifications.slice(0, 6);
+  const displayed = showAll ? certifications : certifications.slice(0, INITIAL_COUNT);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_QUERY, () => {
+        gsap.from('.section-header', {
+          y: 16,
+          autoAlpha: 0,
+          duration: 0.6,
+          ease: EASE_PRIMARY,
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: {
+            trigger: '.section-header',
+            ...SCROLL_DEFAULTS,
+          },
+        });
+
+        gsap.from('.cert-card', {
+          y: 20,
+          autoAlpha: 0,
+          duration: 0.55,
+          stagger: 0.06,
+          ease: EASE_PRIMARY,
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: {
+            trigger: '.certs-grid',
+            ...SCROLL_DEFAULTS,
+          },
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
+
+  useGSAP(
+    () => {
+      if (showAll && !prevShowAllRef.current) {
+        const mm = gsap.matchMedia();
+        mm.add(MOTION_QUERY, () => {
+          const newCards = Array.from(sectionRef.current?.querySelectorAll('.cert-card') || []).slice(
+            INITIAL_COUNT
+          );
+          if (newCards.length > 0) {
+            gsap.from(newCards, {
+              y: 18,
+              autoAlpha: 0,
+              duration: 0.5,
+              stagger: 0.05,
+              ease: EASE_PRIMARY,
+              clearProps: 'transform,opacity,visibility',
+            });
+          }
+        });
+      }
+      prevShowAllRef.current = showAll;
+      ScrollTrigger.refresh();
+    },
+    { scope: sectionRef, dependencies: [showAll] }
+  );
 
   return (
-    <section id="certificates" className="section">
+    <section ref={sectionRef} id="certificates" className="section">
       <div className="container">
         <div className="section-header">
           <h2 className="section-title">Certifications</h2>
@@ -42,7 +109,7 @@ export default function Certificates() {
           ))}
         </div>
 
-        {certifications.length > 6 && (
+        {certifications.length > INITIAL_COUNT && (
           <div className="certs-footer">
             <button
               type="button"

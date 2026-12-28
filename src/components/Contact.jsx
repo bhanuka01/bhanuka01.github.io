@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { portfolioData } from '../data/portfolioData';
 import { trackEvent } from '../utils/analytics';
+import { gsap, useGSAP, EASE_PRIMARY, MOTION_QUERY, SCROLL_DEFAULTS } from '../utils/gsap';
 import { IconMail, IconLinkedin, IconGithub, IconArrowUpRight, IconLoader, IconCheck } from './Icons';
 
 const ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || '99146756-1026-48ad-97a7-900691ffc536';
@@ -9,6 +10,56 @@ export default function Contact() {
   const { contact } = portfolioData;
   const [status, setStatus] = useState('idle');
   const [resultMessage, setResultMessage] = useState('');
+  const sectionRef = useRef(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_QUERY, () => {
+        gsap.from('.section-header', {
+          y: 16,
+          autoAlpha: 0,
+          duration: 0.6,
+          ease: EASE_PRIMARY,
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: {
+            trigger: '.section-header',
+            ...SCROLL_DEFAULTS,
+          },
+        });
+
+        gsap.from('.contact-headline, .contact-desc, .contact-row', {
+          y: 16,
+          autoAlpha: 0,
+          duration: 0.55,
+          stagger: 0.06,
+          ease: EASE_PRIMARY,
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: {
+            trigger: '.contact-grid',
+            ...SCROLL_DEFAULTS,
+          },
+        });
+
+        gsap.from('.contact-form', {
+          y: 22,
+          autoAlpha: 0,
+          duration: 0.65,
+          delay: 0.1,
+          ease: EASE_PRIMARY,
+          clearProps: 'transform,opacity,visibility',
+          scrollTrigger: {
+            trigger: '.contact-grid',
+            ...SCROLL_DEFAULTS,
+          },
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { scope: sectionRef }
+  );
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -76,7 +127,7 @@ export default function Contact() {
   const isError = status === 'error';
 
   return (
-    <section id="contact" className="section">
+    <section ref={sectionRef} id="contact" className="section">
       <div className="container">
         <div className="section-header">
           <h2 className="section-title">Contact</h2>

@@ -1,6 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { portfolioData } from '../data/portfolioData';
 import { trackEvent, SECTION_TITLES } from '../utils/analytics';
+import { gsap, useGSAP, EASE_PRIMARY, MOTION_QUERY } from '../utils/gsap';
 import { IconSun, IconMoon, IconMenu, IconClose } from './Icons';
 
 const NAV_ITEMS = [
@@ -16,6 +17,71 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+  const navRef = useRef(null);
+  const progressRef = useRef(null);
+  const drawerRef = useRef(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_QUERY, () => {
+        gsap.from('.nav-logo, .nav-links li, .nav-controls .icon-btn', {
+          y: -10,
+          autoAlpha: 0,
+          duration: 0.55,
+          stagger: 0.045,
+          ease: EASE_PRIMARY,
+          clearProps: 'transform,opacity,visibility',
+        });
+
+        if (progressRef.current) {
+          gsap.to(progressRef.current, {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: document.body,
+              start: 'top top',
+              end: 'bottom bottom',
+              scrub: 0.15,
+            },
+          });
+        }
+      });
+
+      return () => mm.revert();
+    },
+    { scope: navRef }
+  );
+
+  useGSAP(
+    () => {
+      if (!menuOpen || !drawerRef.current) return;
+      const mm = gsap.matchMedia();
+
+      mm.add(MOTION_QUERY, () => {
+        gsap.from(drawerRef.current, {
+          y: -8,
+          autoAlpha: 0,
+          duration: 0.28,
+          ease: EASE_PRIMARY,
+          clearProps: 'transform,opacity,visibility',
+        });
+        gsap.from(drawerRef.current.querySelectorAll('.nav-link'), {
+          x: -10,
+          autoAlpha: 0,
+          duration: 0.28,
+          stagger: 0.04,
+          delay: 0.05,
+          ease: EASE_PRIMARY,
+          clearProps: 'transform,opacity,visibility',
+        });
+      });
+
+      return () => mm.revert();
+    },
+    { dependencies: [menuOpen] }
+  );
 
   useEffect(() => {
     const handleScroll = () => {
@@ -62,7 +128,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className={`site-nav ${scrolled ? 'scrolled' : ''}`} aria-label="Primary">
+      <nav ref={navRef} className={`site-nav ${scrolled ? 'scrolled' : ''}`} aria-label="Primary">
         <div className="nav-inner">
           <a href="#hero" className="nav-logo">
             {portfolioData.profile.name}
@@ -105,10 +171,16 @@ export default function Navbar() {
             </div>
           </div>
         </div>
+        <span ref={progressRef} className="nav-scroll-progress" aria-hidden="true" />
       </nav>
 
       {menuOpen && (
-        <div className="mobile-nav-drawer" role="dialog" aria-label="Mobile navigation">
+        <div
+          ref={drawerRef}
+          className="mobile-nav-drawer"
+          role="dialog"
+          aria-label="Mobile navigation"
+        >
           {NAV_ITEMS.map((item) => (
             <a
               key={item.id}
