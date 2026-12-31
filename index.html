@@ -76,9 +76,15 @@
     (function () {
       try {
         var saved = localStorage.getItem('theme');
-        if (saved === 'light') {
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var theme = saved === 'light' || saved === 'dark' ? saved : (prefersLight ? 'light' : 'dark');
+        if (theme === 'light') {
           document.documentElement.classList.add('light-mode');
           if (document.body) document.body.classList.add('light-mode');
+        }
+        var metaThemeColor = document.querySelector('meta[name="theme-color"]');
+        if (metaThemeColor) {
+          metaThemeColor.setAttribute('content', theme === 'light' ? '#f7f4ee' : '#151412');
         }
       } catch (e) { }
     })();

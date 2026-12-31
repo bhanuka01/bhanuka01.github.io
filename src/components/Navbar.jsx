@@ -12,11 +12,27 @@ const NAV_ITEMS = [
   { id: 'contact', label: 'Contact' },
 ];
 
+const getSavedTheme = () => {
+  try {
+    const saved = localStorage.getItem('theme');
+    return saved === 'light' || saved === 'dark' ? saved : null;
+  } catch {
+    return null;
+  }
+};
+
+const getSystemTheme = () => {
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  return 'dark';
+};
+
 export default function Navbar() {
   const [activeSection, setActiveSection] = useState('hero');
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [theme, setTheme] = useState(() => localStorage.getItem('theme') || 'dark');
+  const [theme, setTheme] = useState(() => getSavedTheme() || getSystemTheme());
   const navRef = useRef(null);
   const progressRef = useRef(null);
   const drawerRef = useRef(null);
@@ -115,15 +131,39 @@ export default function Navbar() {
     const isLight = theme === 'light';
     document.documentElement.classList.toggle('light-mode', isLight);
     document.body.classList.toggle('light-mode', isLight);
-    localStorage.setItem('theme', theme);
+    const metaThemeColor = document.querySelector('meta[name="theme-color"]');
+    if (metaThemeColor) {
+      metaThemeColor.setAttribute('content', isLight ? '#f7f4ee' : '#151412');
+    }
   }, [theme]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: light)');
+    const handleChange = (event) => {
+      if (!getSavedTheme()) {
+        setTheme(event.matches ? 'light' : 'dark');
+      }
+    };
+
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', handleChange);
+      return () => mediaQuery.removeEventListener('change', handleChange);
+    }
+
+    mediaQuery.addListener(handleChange);
+    return () => mediaQuery.removeListener(handleChange);
+  }, []);
+
   const toggleTheme = () => {
-    setTheme((prev) => {
-      const nextTheme = prev === 'dark' ? 'light' : 'dark';
-      trackEvent('toggle_theme', { theme: nextTheme });
-      return nextTheme;
-    });
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    setTheme(nextTheme);
+    try {
+      localStorage.setItem('theme', nextTheme);
+    } catch {
+      // Ignore storage errors (e.g., restricted browsing contexts)
+    }
+    trackEvent('toggle_theme', { theme: nextTheme });
   };
 
   return (
