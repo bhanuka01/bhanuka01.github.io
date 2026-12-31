@@ -12,9 +12,11 @@ const NAV_ITEMS = [
   { id: 'contact', label: 'Contact' },
 ];
 
+const THEME_STORAGE_KEY = 'theme-preference';
+
 const getSavedTheme = () => {
   try {
-    const saved = localStorage.getItem('theme');
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
     return saved === 'light' || saved === 'dark' ? saved : null;
   } catch {
     return null;
@@ -159,7 +161,7 @@ export default function Navbar() {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
     setTheme(nextTheme);
     try {
-      localStorage.setItem('theme', nextTheme);
+      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
     } catch {
       // Ignore storage errors (e.g., restricted browsing contexts)
     }
