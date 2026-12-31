@@ -44,7 +44,8 @@
   --negative: #e5484d;
 
   /* Surfaces & overlays */
-  --nav-bg: rgba(21, 20, 18, 0.88);
+  --nav-bg: rgba(21, 20, 18, 0.72);
+  --nav-bg-fallback: rgba(21, 20, 18, 0.94);
   --shadow-sm: none;
   --shadow-float: 0 12px 32px rgba(0, 0, 0, 0.28);
 
@@ -86,7 +87,8 @@ body.light-mode {
   --positive: #16a34a;
   --negative: #dc2626;
 
-  --nav-bg: rgba(247, 244, 238, 0.9);
+  --nav-bg: rgba(247, 244, 238, 0.72);
+  --nav-bg-fallback: rgba(247, 244, 238, 0.94);
   --shadow-sm: 0 1px 2px rgba(31, 27, 22, 0.05);
   --shadow-float: 0 8px 24px rgba(31, 27, 22, 0.08);
 }
@@ -266,10 +268,16 @@ body.light-mode .btn-secondary {
 }
 
 .site-nav.scrolled {
-  background-color: var(--nav-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background-color: var(--nav-bg-fallback);
   border-bottom-color: var(--hairline);
+}
+
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .site-nav.scrolled {
+    background-color: var(--nav-bg);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    backdrop-filter: blur(16px) saturate(180%);
+  }
 }
 
 .nav-scroll-progress {
@@ -1314,10 +1322,18 @@ body.light-mode .btn-secondary {
     top: 60px;
     left: 0;
     right: 0;
-    background-color: var(--bg);
+    background-color: var(--nav-bg-fallback);
     border-bottom: 1px solid var(--hairline);
     padding: 12px 20px 16px;
     z-index: 99;
+  }
+
+  @supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+    .mobile-nav-drawer {
+      background-color: var(--nav-bg);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      backdrop-filter: blur(16px) saturate(180%);
+    }
   }
 
   .mobile-nav-drawer .nav-link {
